@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IntroForge — YouTube Intro Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-alt: #020617;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79,70,229,0.35);
+      --accent-strong: #a5b4fc;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --border: rgba(148,163,184,0.3);
+      --glass-bg: rgba(15,23,42,0.7);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --shadow-soft: 0 30px 120px rgba(15,23,42,0.95);
+      --transition-fast: 150ms ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56,189,248,0.12) 0, transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(129,140,248,0.22) 0, transparent 55%),
+        radial-gradient(circle at 0% 100%, rgba(248,113,113,0.14) 0, transparent 55%),
+        #020617;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(56,189,248,0.15), transparent 60%);
+      filter: blur(10px);
+      opacity: 0.9;
+      animation: float 26s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb.orb-2 {
+      background: radial-gradient(circle, rgba(129,140,248,0.2), transparent 60%);
+      top: auto;
+      left: auto;
+      bottom: -120px;
+      right: -120px;
+      animation-duration: 34s;
+    }
+
+    @keyframes float {
+      0% { transform: translate(-10px, 0) scale(1); }
+      100% { transform: translate(40px, -40px) scale(1.08); }
+    }
+
+    .shell {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      z-index: 1;
+    }
+
+    .glass {
+      background: linear-gradient(
+        135deg,
+        rgba(15,23,42,0.92),
+        rgba(15,23,42,0.78)
+      );
+      border-radius: 28px;
+      border: 1px solid rgba(148,163,184,0.4);
+      box-shadow: var(--shadow-soft);
+      padding: 26px 26px 22px;
+      backdrop-filter: blur(26px) saturate(135%);
+      -webkit-backdrop-filter: blur(26px) saturate(135%);
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 800px) {
+      .glass {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 20px;
+      }
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background:
+        conic-gradient(
+          from 130deg,
+          #22d3ee,
+          #4f46e5,
+          #a855f7,
+          #f97316,
+          #22d3ee
+        );
+      padding: 3px;
+    }
+
+    .brand-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 20%, #0f172a, #020617);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      color: #e5e7eb;
+    }
+
+    .brand-text-title {
+      font-weight: 600;
+      font-size: 19px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-text-caption {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(
+        135deg,
+        rgba(15,23,42,0.8),
+        rgba(15,23,42,0.4)
+      );
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 6px rgba(34,197,94,0.25);
+    }
+
+    .headline {
+      font-size: clamp(26px, 3vw, 30px);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+    }
+
+    .subheadline {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 420px;
+      line-height: 1.5;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.8);
+      border: 1px solid rgba(148,163,184,0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill span {
+      font-size: 10px;
+      color: var(--accent-strong);
+    }
+
+    .quiz-card {
+      margin-top: 18px;
+      padding: 18px 18px 16px;
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at 0 0, rgba(56,189,248,0.18), transparent 65%),
+                  radial-gradient(circle at 100% 100%, rgba(79,70,229,0.22), transparent 65%),
+                  rgba(15,23,42,0.92);
+      border: 1px solid rgba(148,163,184,0.45);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+    }
+
+    .progress-strip {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(to right, rgba(15,23,42,0.9), rgba(15,23,42,0.7));
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(to right, #22d3ee, #4f46e5, #a855f7);
+      transition: width var(--transition-fast);
+    }
+
+    .step-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .step-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.18em;
+    }
+
+    .step-index {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.18em;
+    }
+
+    .question-title {
+      font-size: 17px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .question-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .field {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .label-row label {
+      font-size: 12px;
+      color: #e5e7eb;
+    }
+
+    .label-row span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(148,163,184,0.55);
+      background: radial-gradient(circle at 0 0, rgba(15,23,42,0.9), rgba(15,23,42,0.96));
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition-fast),
+                  box-shadow var(--transition-fast),
+                  background var(--transition-fast),
+                  transform var(--transition-fast);
+    }
+
+    input::placeholder {
+      color: rgba(148,163,184,0.65);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(129,140,248,0.95);
+      box-shadow: 0 0 0 1px rgba(129,140,248,0.65);
+      background: radial-gradient(circle at 0 0, rgba(30,64,175,0.9), rgba(15,23,42,1));
+      transform: translateY(-0.5px);
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 8px;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      padding: 9px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 500;
+      transition: transform var(--transition-fast),
+                  box-shadow var(--transition-fast),
+                  background var(--transition-fast),
+                  opacity var(--transition-fast);
+      outline: none;
+      white-space: nowrap;
+    }
+
+    .btn-secondary {
+      background: rgba(15,23,42,0.85);
+      border: 1px solid rgba(148,163,184,0.55);
+      color: var(--muted);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 30px rgba(15,23,42,0.6);
+      color: #e5e7eb;
+    }
+
+    .btn-primary {
+      flex: 1;
+      justify-content: center;
+      background: linear-gradient(135deg, #4f46e5, #22d3ee);
+      color: white;
+      box-shadow: 0 18px 45px rgba(37,99,235,0.65);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 22px 70px rgba(37,99,235,0.85);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 10px 30px rgba(37,99,235,0.65);
+    }
+
+    .btn-primary[disabled] {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .right-panel {
+      padding: 18px 18px 16px;
+      border-radius: 24px;
+      background: linear-gradient(
+          140deg,
+          rgba(15,23,42,0.96),
+          rgba(15,23,42,0.86)
+        );
+      border: 1px solid rgba(148,163,184,0.4);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .right-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .right-title {
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .right-chip {
+      font-size: 11px;
+      color: var(--accent-strong);
+      background: rgba(15,23,42,0.9);
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid rgba(129,140,248,0.7);
+    }
+
+    .timeline {
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      background: radial-gradient(circle at 100% 0, rgba(37,99,235,0.16), transparent 55%),
+                  rgba(15,23,42,0.96);
+      border: 1px solid rgba(30,64,175,0.65);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .timeline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #38bdf8;
+      box-shadow: 0 0 0 5px rgba(56,189,248,0.32);
+    }
+
+    .timeline-label {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .timeline-main {
+      font-size: 13px;
+      color: #e5e7eb;
+      margin-bottom: 2px;
+    }
+
+    .timeline-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .checkpoint-list {
+      font-size: 11px;
+      color: var(--muted);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+      margin-top: 4px;
+    }
+
+    .checkpoint-list span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .checkpoint-pill {
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--muted);
+      background: rgba(15,23,42,0.9);
+    }
+
+    .disclaimer {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.5;
+      border-radius: var(--radius-md);
+      padding: 8px 9px;
+      background: rgba(15,23,42,0.9);
+      border: 1px dashed rgba(148,163,184,0.45);
+    }
+
+    .render-screen,
+    .result-screen {
+      display: none;
+    }
+
+    .render-inner {
+      margin-top: 6px;
+      padding: 14px 12px 10px;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at 100% 0, rgba(79,70,229,0.25), transparent 60%),
+                  rgba(15,23,42,0.98);
+      border: 1px solid rgba(129,140,248,0.7);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .render-title {
+      font-size: 15px;
+      margin-bottom: 4px;
+      color: #e5e7eb;
+    }
+
+    .render-bar {
+      margin-top: 8px;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.95);
+      overflow: hidden;
+      border: 1px solid rgba(129,140,248,0.6);
+    }
+
+    .render-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22d3ee, #4f46e5, #a855f7);
+      animation: loading 2.75s ease-out forwards;
+    }
+
+    @keyframes loading {
+      0% { width: 8%; }
+      35% { width: 40%; }
+      60% { width: 72%; }
+      100% { width: 100%; }
+    }
+
+    .render-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .result-screen h2 {
+      margin: 4px 0 6px;
+      font-size: 18px;
+    }
+
+    .result-caption {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .video-shell {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(148,163,184,0.65);
+      background: #000;
+      box-shadow: 0 26px 60px rgba(0,0,0,0.9);
+      position: relative;
+      padding-top: 56.25%;
+    }
+
+    .video-shell iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .result-footnote {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .result-footnote strong {
+      color: var(--accent-strong);
+    }
+
+    @media (max-width: 480px) {
+      .headline {
+        font-size: 23px;
+      }
+
+      .quiz-card {
+        padding: 16px 14px 13px;
+      }
+
+      .right-panel {
+        margin-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb"></div>
+  <div class="orb orb-2"></div>
+
+  <main class="shell">
+    <section class="glass">
+      <!-- Left: Quiz / Flow -->
+      <div>
+        <header class="header">
+          <div class="brand">
+            <div class="brand-mark">
+              <div class="brand-inner">IF</div>
+            </div>
+            <div>
+              <div class="brand-text-title">IntroForge Studio</div>
+              <div class="brand-text-caption">Cinematic YouTube Openers</div>
+            </div>
+          </div>
+          <div class="badge">
+            <span class="dot"></span>
+            LIVE BUILD SESSION
+          </div>
+        </header>
+
+        <div>
+          <div class="headline">Design your channel intro like the pros.</div>
+          <p class="subheadline">
+            Answer a few production questions and we’ll “render” a custom intro
+            preview for your channel — optimized for YouTube.
+          </p>
+
+          <div class="meta-row">
+            <div class="pill"><span>Studio-grade</span> Motion presets</div>
+            <div class="pill"><span>4K</span> export-ready pipeline</div>
+            <div class="pill"><span>V3.4</span> Intro Engine</div>
+          </div>
+        </div>
+
+        <!-- Quiz Card -->
+        <section class="quiz-card">
+          <div class="progress-strip">
+            <div class="progress-bar-fill" id="progressFill" style="width:20%;"></div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-label" id="stepLabel">Step 1 · Channel Identity</div>
+            <div class="step-index" id="stepIndex">01 / 05</div>
+          </div>
+
+          <!-- Quiz Screen -->
+          <div id="quizScreen">
+            <div class="question-title" id="questionTitle"></div>
+            <div class="question-sub" id="questionSub"></div>
+
+            <div id="fieldsContainer"></div>
+
+            <div class="button-row">
+              <button class="btn-secondary" id="backBtn" type="button">
+                ← Back
+              </button>
+              <button class="btn-primary" id="nextBtn" type="button">
+                Next step →
+              </button>
+            </div>
+          </div>
+
+          <!-- Rendering Screen -->
+          <div id="renderScreen" class="render-screen">
+            <div class="render-inner">
+              <div class="render-title">Rendering intro composition…</div>
+              <p>
+                Matching your answers against our motion preset library,
+                synchronizing audio cues, and building a 4K preview in the cloud.
+              </p>
+
+              <div class="render-bar">
+                <div class="render-bar-fill"></div>
+              </div>
+              <div class="render-meta">
+                <span>IntroForge Render Node · IF-RM12</span>
+                <span id="renderEta">ETA ≈ 3 seconds</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Result Screen (Rickroll) -->
+          <div id="resultScreen" class="result-screen">
+            <h2>Your intro preview is ready.</h2>
+            <div class="result-caption">
+              We’ve compiled your timing, energy level and branding choices into a
+              dynamic motion sequence. Review the playback below before exporting.
+            </div>
+            <div class="video-shell">
+              <iframe
+                src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0&modestbranding=1"
+                title="Intro Preview"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <p class="result-footnote">
+              Playback is delivered via a secure embedded player. <strong>No ads</strong>
+              should appear inside this preview environment.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right: “Professional” production notes -->
+      <aside class="right-panel">
+        <div class="right-header">
+          <div class="right-title">Production Console</div>
+          <div class="right-chip">Session ID · IF-YTG-PREVIEW</div>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-row">
+            <div class="timeline-dot"></div>
+            <div>
+              <div class="timeline-label">Live session status</div>
+              <div class="timeline-main">Intro pipeline idle · awaiting brief</div>
+            </div>
+          </div>
+          <div class="timeline-sub">
+            Share enough about your channel for us to estimate pacing, visual density
+            and audio intensity. The more precise you are, the more “accurate” the
+            preview feels.
+          </div>
+
+          <div class="checkpoint-list">
+            <span><span class="checkpoint-pill">1</span> Identity locked</span>
+            <span><span class="checkpoint-pill">2</span> Visual tone mapped</span>
+            <span><span class="checkpoint-pill">3</span> Audio profile queued</span>
+            <span><span class="checkpoint-pill">4</span> Timing model compiled</span>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          This prototype is intended for internal intro testing only. Exported
+          sequences are <strong>watermarked</strong>, non-commercial, and may use
+          stock audio solely for demonstration.
+          <br /><br />
+          By continuing, you acknowledge that playback is streamed via an embedded
+          third-party player and that final renders are not stored on this device.
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    // ---- Quiz Definition ----------------------------------------------------
+    const steps = [
+      {
+        id: 'identity',
+        label: 'Step 1 · Channel Identity',
+        title: 'Tell us who we’re designing for.',
+        sub: 'We use this to create typography and pacing that fit your on-screen persona.',
+        fields: [
+          {
+            id: 'creatorName',
+            label: 'Creator / channel name',
+            hint: 'Shown briefly as a hero lockup in the intro.',
+            type: 'text',
+            placeholder: 'e.g. MrBeast, TechVerse, NightShift',
+          },
+          {
+            id: 'channelType',
+            label: 'Primary channel category',
+            hint: 'Impacts pacing, transitions and visual density.',
+            type: 'select',
+            options: [
+              'Commentary & reaction',
+              'Gaming & livestreams',
+              'Tech & reviews',
+              'Lifestyle & vlogs',
+              'Education & tutorials',
+              'Cinematic / short films',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'audience',
+        label: 'Step 2 · Audience Profile',
+        title: 'Who is usually watching you?',
+        sub: 'This helps us bias towards more aggressive or relaxed visual patterns.',
+        fields: [
+          {
+            id: 'viewerAge',
+            label: 'Typical viewer age range',
+            hint: 'Approximate is fine.',
+            type: 'select',
+            options: [
+              'Under 13',
+              '13 – 17',
+              '18 – 24',
+              '25 – 34',
+              '35 – 44',
+              '45+',
+            ],
+          },
+          {
+            id: 'sessionStyle',
+            label: 'Average session style',
+            hint: 'How your viewers usually consume your content.',
+            type: 'select',
+            options: [
+              'Short bursts (YouTube Shorts style)',
+              'Mid-length (8–15 minutes)',
+              'Long-form & streams (30+ minutes)',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'visual',
+        label: 'Step 3 · Visual Direction',
+        title: 'Lock in your visual direction.',
+        sub: 'We simulate color blocking and transitions around these preferences.',
+        fields: [
+          {
+            id: 'accentColor',
+            label: 'Primary accent color',
+            hint: 'Used as a baseline for simulated light leaks and strokes.',
+            type: 'select',
+            options: [
+              'Electric blue',
+              'Neon purple',
+              'Crimson red',
+              'Emerald green',
+              'Soft pastel gradient',
+              'Monochrome / minimal',
+            ],
+          },
+          {
+            id: 'motionEnergy',
+            label: 'Motion energy level',
+            hint: 'Higher values mean faster cuts and more kinetic typography.',
+            type: 'select',
+            options: [
+              'Chill · slow camera moves',
+              'Balanced · punchy but readable',
+              'Hyper · esports / montage feel',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'audio',
+        label: 'Step 4 · Audio & Tempo',
+        title: 'What should the intro feel like sonically?',
+        sub: 'We align motion curves with the perceived tempo of your brand audio.',
+        fields: [
+          {
+            id: 'musicProfile',
+            label: 'Music profile',
+            hint: 'This doesn’t upload any audio — it just guides the preview.',
+            type: 'select',
+            options: [
+              'High-energy electronic / EDM',
+              'Trap / hip-hop inspired',
+              'Rock / guitar-driven',
+              'Cinematic & orchestral',
+              'Low-fi / relaxed',
+              'No music · sound design only',
+            ],
+          },
+          {
+            id: 'introLength',
+            label: 'Target intro length (seconds)',
+            hint: 'We generally recommend staying below 7 seconds.',
+            type: 'number',
+            placeholder: 'e.g. 5',
+          },
+        ],
+      },
+      {
+        id: 'delivery',
+        label: 'Step 5 · Delivery',
+        title: 'How do you plan to use this intro?',
+        sub: 'This tells us how aggressively we should front-load the visual impact.',
+        fields: [
+          {
+            id: 'usageContext',
+            label: 'Primary usage',
+            hint: 'Where this intro will appear most often.',
+            type: 'select',
+            options: [
+              'Every video on the channel',
+              'Only series / special episodes',
+              'Stream starting soon screen',
+              'Channel trailer only',
+            ],
+          },
+          {
+            id: 'resolution',
+            label: 'Preferred export resolution',
+            hint: 'We’ll simulate timing for this resolution.',
+            type: 'select',
+            options: ['1080p', '1440p', '4K UHD', 'Vertical (9:16)'],
+          },
+        ],
+      },
+    ];
+
+    const answers = {};
+    let currentStep = 0;
+
+    const quizScreen = document.getElementById('quizScreen');
+    const renderScreen = document.getElementById('renderScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const progressFill = document.getElementById('progressFill');
+    const stepLabel = document.getElementById('stepLabel');
+    const stepIndex = document.getElementById('stepIndex');
+    const questionTitle = document.getElementById('questionTitle');
+    const questionSub = document.getElementById('questionSub');
+    const fieldsContainer = document.getElementById('fieldsContainer');
+    const backBtn = document.getElementById('backBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function renderStep() {
+      const step = steps[currentStep];
+
+      stepLabel.textContent = step.label;
+      stepIndex.textContent =
+        String(currentStep + 1).padStart(2, '0') +
+        ' / ' +
+        String(steps.length).padStart(2, '0');
+      questionTitle.textContent = step.title;
+      questionSub.textContent = step.sub;
+
+      const progressPercent =
+        ((currentStep + 1) / steps.length) * 100;
+      progressFill.style.width = progressPercent + '%';
+
+      backBtn.style.visibility = currentStep === 0 ? 'hidden' : 'visible';
+
+      nextBtn.textContent =
+        currentStep === steps.length - 1 ? 'Generate intro →' : 'Next step →';
+
+      fieldsContainer.innerHTML = '';
+
+      step.fields.forEach((field) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'field';
+
+        const labelRow = document.createElement('div');
+        labelRow.className = 'label-row';
+
+        const label = document.createElement('label');
+        label.htmlFor = field.id;
+        label.textContent = field.label;
+
+        const hint = document.createElement('span');
+        hint.textContent = field.hint || '';
+
+        labelRow.appendChild(label);
+        labelRow.appendChild(hint);
+
+        let input;
+        if (field.type === 'select') {
+          input = document.createElement('select');
+          input.id = field.id;
+
+          const empty = document.createElement('option');
+          empty.value = '';
+          empty.textContent = 'Select an option…';
+          input.appendChild(empty);
+
+          field.options.forEach((opt) => {
+            const optionEl = document.createElement('option');
+            optionEl.value = opt;
+            optionEl.textContent = opt;
+            input.appendChild(optionEl);
+          });
+        } else {
+          input = document.createElement('input');
+          input.type = field.type || 'text';
+          input.id = field.id;
+          input.placeholder = field.placeholder || '';
+        }
+
+        if (answers[field.id] !== undefined) {
+          input.value = answers[field.id];
+        }
+
+        wrapper.appendChild(labelRow);
+        wrapper.appendChild(input);
+        fieldsContainer.appendChild(wrapper);
+      });
+    }
+
+    function gatherCurrentStepAnswers() {
+      const step = steps[currentStep];
+      let valid = true;
+
+      step.fields.forEach((field) => {
+        const input = document.getElementById(field.id);
+        const value = input.value.trim();
+
+        if (!value) {
+          valid = false;
+          input.style.borderColor = 'rgba(248,113,113,0.9)';
+          input.style.boxShadow = '0 0 0 1px rgba(248,113,113,0.7)';
+        } else {
+          input.style.borderColor = 'rgba(148,163,184,0.55)';
+          input.style.boxShadow = 'none';
+          answers[field.id] = value;
+        }
+
+        input.addEventListener('input', () => {
+          input.style.borderColor = 'rgba(148,163,184,0.55)';
+          input.style.boxShadow = 'none';
+        }, { once: true });
+      });
+
+      return valid;
+    }
+
+    function goNext() {
+      if (!gatherCurrentStepAnswers()) return;
+
+      if (currentStep < steps.length - 1) {
+        currentStep += 1;
+        renderStep();
+      } else {
+        beginRenderPhase();
+      }
+    }
+
+    function goBack() {
+      if (currentStep === 0) return;
+      currentStep -= 1;
+      renderStep();
+    }
+
+    function beginRenderPhase() {
+      quizScreen.style.display = 'none';
+      renderScreen.style.display = 'block';
+      nextBtn.disabled = true;
+      backBtn.style.visibility = 'hidden';
+
+      console.log('IntroForge answers:', answers);
+
+      setTimeout(() => {
+        renderScreen.style.display = 'none';
+        resultScreen.style.display = 'block';
+      }, 2900);
+    }
+
+    backBtn.addEventListener('click', goBack);
+    nextBtn.addEventListener('click', goNext);
+
+    renderStep();
+  </script>
+</body>
+</html>
